@@ -347,7 +347,7 @@ class Pump {
 
 <h3 id="external">@External</h3>
 <p>
- <code>@External</code> essentially signals that this dependency is provided at runtime. This is needed because Avaje validates the entire dependency graph at compile-time and fails compilation when all required beans are not provided by avaje.
+ <code>@External</code> signals that a dependency is provided at runtime. This prevents failure when avaje validates the dependency graph at compile-time.
 </p>
 <p>
   When using <code>@External</code>, the dependency is expected to be provided to avaje manually via <code>BeanScopeBuilder#bean</code>.
@@ -404,6 +404,57 @@ class MyFactory {
   Pump pump(ExternalWidget widget) {
     return new Pump(widget);
   }
+}
+</pre>
+
+<h3 id="injectorTarget">@InjectorTarget</h3>
+<p>
+  Some objects are constructed and managed by another framework or library rather than by avaje-inject (for example
+  servlets, UI components or plugin instances). Annotate such a type with <code>@InjectorTarget</code> and an
+  injector is generated for it at compile time. Mark the fields or methods that need injecting with
+  <code>@Inject</code> as normal.
+</p>
+
+<pre content="java">
+@InjectorTarget
+public class ManagedUIComponent {
+
+  @Inject Heater heater;
+
+  private Pump pump;
+
+  @Inject
+  void setPump(Pump pump) {
+    this.pump = pump;
+  }
+}
+</pre>
+
+<p>
+  Then use <code>BeanScope.inject(instance)</code> to inject dependencies into an externally created instance.
+  Injection fields are assigned, injection methods are invoked and any <code>@PostConstruct</code> method runs
+  on each call. Dependencies are resolved against the <code>BeanScope</code> at the time of the call, so
+  <code>@Prototype</code>, <code>@Lazy</code> and child scope semantics are preserved.
+</p>
+
+<pre content="java">
+ManagedUIComponent component = ExternalFramework.create();
+beanScope.inject(component);
+</pre>
+
+<h4>@PreDestroy</h4>
+<p>
+  Set <code>enablePreDestroy</code> to have <code>@PreDestroy</code> methods (or
+  <code>AutoCloseable.close()</code>) invoked on injected instances when the <code>BeanScope</code> is closed.
+  The cleanup is registered at most once per instance. Note that the <code>BeanScope</code> then holds a
+  reference to every injected instance until it is closed, so injecting many short-lived instances into
+  a long-lived scope with this enabled retains those instances.
+</p>
+
+<pre content="java">
+@InjectorTarget(enablePreDestroy = true)
+public class MyPlugin implements AutoCloseable {
+  ...
 }
 </pre>
 

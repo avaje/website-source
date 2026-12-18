@@ -29,7 +29,11 @@
       <li><a href="#valueEnum">Enum Mapping</a></li>
     </ul>
   </@nav>
-  <@nav url="#mixin" title="@Mixin"/>
+  <@nav url="#mixin" title="@Mixin">
+    <ul>
+      <li><a href="#mixinEnum">Enum MixIns</a></li>
+    </ul>
+  </@nav>
   <@nav url="#subtype" title="@Subtype"/>
   <@nav url="#custom" title="@CustomAdapter"/>
   <@nav url="#serializer" title="@Serializer"/>

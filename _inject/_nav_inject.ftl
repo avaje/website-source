@@ -30,6 +30,7 @@
     <li><a href="#optional">Optional</a></li>
     <li><a href="#nullable">@Nullable</a></li>
     <li><a href="#external">@External</a></li>
+    <li><a href="#injectorTarget">@InjectorTarget</a></li>
     <li><a href="#list">List and Set</a></li>
     <li><a href="#provider">Provider</a></li>
     <li><a href="#beantypes">Limiting Injectable Types</a></li>

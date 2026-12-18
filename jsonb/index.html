@@ -1097,6 +1097,30 @@ public enum MyEnum {
   </pre>
   </details>
 
+  <h3 id="mixinEnum">Enum MixIns</h3>
+  <p>
+    <code>@Json.MixIn</code> can also be placed on an enum to customize the constants of an enum we can't modify.
+    The mixin declares only the constants to customize (matched by name), using the same annotations as
+    <a href="#enumConstants">enum constants</a>. Constants not declared in the mixin are mapped by their name as usual.
+  </p>
+  <pre content="java">
+    // in an external dependency
+    public enum Tool {
+      HAMMER, WRENCH, SECRET, LEGACY, SCREWDRIVER
+    }
+
+    @Json.MixIn(Tool.class)
+    public enum ToolMixIn {
+      @Json.Property("hammer")
+      @Json.Alias("mallet")
+      HAMMER,
+      @Json.Ignore
+      SECRET,
+      @Json.Ignore(deserialize = true)
+      LEGACY
+    }
+</pre>
+
   <h2 id="subtype">@Json.Subtype</h2><hr/>
 
   <p>For mapping polymorphic types we specify on the parent type a <code>@Json.Subtype</code> for each concrete sub-type
@@ -1406,6 +1430,35 @@ export JSONB_PARSER_MAX_STRING_BUFFER=500000
     <code>parserMaxRawBuffer</code> separately limits the raw JSON content retained when reading
     a value as raw JSON (e.g. <code>@Json.Raw</code> properties).
   </p>
+
+  <h3 id="config-builder">Per-instance parser limits</h3>
+  <p>
+    The parser limits can also be set programmatically per <code>Jsonb</code> (or <code>JsonStream</code>)
+    instance. This allows one part of an application to accept larger payloads without changing the limits
+    used by other instances. Unspecified limits use the global defaults above, and explicit builder settings
+    take precedence over them.
+  </p>
+  <pre content="java">
+  Jsonb largePayloads = Jsonb.builder()
+    .parserMaxNumberDigits(500)
+    .parserMaxStringBuffer(500_000)
+    .parserMaxRawBuffer(20_000_000)
+    .build();
+</pre>
+
+  <h3 id="strict-names">Strict property names</h3>
+  <p>
+    By default, generated adapters match incoming property names by their hash only, so a key that is not a
+    property name but happens to share the hash of a property name is read as that property. When JSON content
+    is checked or filtered by key name before it is read (for example by a gateway), enable
+    <code>strictPropertyNames</code> so that a key is only read as a property when it exactly equals the property
+    name. This has a 15-25% cost to read performance.
+  </p>
+  <pre content="java">
+  Jsonb jsonb = Jsonb.builder()
+    .strictPropertyNames(true)
+    .build();
+</pre>
 
   <h2 id="modules">Additional Modules</h2><hr/>
   <p>
